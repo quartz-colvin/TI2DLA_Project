@@ -1,0 +1,193 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{enumerate}
+\usepackage{xcolor}
+\usepackage{qtree}
+\usepackage{fge}
+\usepackage{tgtermes}
+
+\usepackage{tikz}
+\usetikzlibrary{automata, positioning, arrows}
+\usepackage{tikz-qtree}
+
+\usepackage{amsmath,amsthm, amssymb, latexsym}
+\usepackage{graphicx, fancyhdr}
+ \usepackage{stmaryrd}
+ \usepackage{mathrsfs}
+\usepackage{soul}
+ \usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{framed}
+
+\usepackage{ot-tableau}
+\usepackage{multicol}
+
+\usepackage{tipa}
+\usepackage{tipx}
+
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=0.95]{helvet}
+\usepackage{courier}
+\usepackage{tgpagella}
+\usepackage[euler]{textgreek}
+ 
+\usepackage{gb4e}
+
+\begin{document}
+
+
+\title{SI2DLA $\rightarrow$ TI2DLA?}
+\author{Quartz, Krishna, Utku}
+\maketitle{}
+
+\begin{itemize}
+\item[1.] Make a prefix transducer (no change)
+\item[2.] Merge (no change)
+\item[3.] Erasure function (NEW!)
+\item[4.] Find Environments (???)
+\item[5.] Calculate changes and URs (???)
+\end{itemize}
+
+
+\section{Preliminaries}
+
+\begin{exe}
+\ex M = \{R_1, R_2, R_3, S_1, S_2\}
+\ex $\Sigma$ = $\Gamma$ = \{k, L, b, a, t, s, e, T, i, l, r, \textipa{\textturnm}\}
+\ex \begin{xlist}
+\ex M(R_1) = kaLb \textit{(capital letters represent pharyngealized consonants)}
+\ex M(R_2) = kat 
+\ex M(R_3) = saaT
+\ex M(S_1) = i
+\ex M(S_2) = ler
+\end{xlist}
+\ex (Target forms:) kaLb, kaLbi, kat, kat\textipa{\textturnm}, kaLbler, katlar, saaT, saaaTi, saaTler\}
+\end{exe}
+
+\pagebreak
+\section{Steps 1 and 2}
+
+\noindent{\textbf{Make a prefix transducer.}}
+
+\begin{center}
+\begin{tikzpicture}
+     \node [state,initial]                				(0)  {$\lambda$};
+     \node [state,right of=0,xshift=2cm]   			(2)  {R_2};
+     \node [state,right of=0, above=2,xshift=1cm]          	(1)  {R_1};
+     \node [state,right of=0, below=2,xshift=1cm]   	(3)  {R_3};
+
+%Draw lines from lambda
+   \draw (0) edge[below, left=0.3, ->] node{R_1:kaLb} 	(1);
+   \draw (0) edge[below, ->] node{R_2:kat} 			(2);
+   \draw (0) edge[below, left=0.3, ->] node{R_3:saaT} 	(3);
+
+
+
+%R1 suffixes from R_1
+     \node [state,right of=1,above=1, yshift=1cm,xshift=3cm]   	(4)  {R_1S_1};
+     \node [state,right of=1,below=4, yshift=4cm, xshift=3cm]   	(5)  {R_1S_2};
+
+%R2 suffixes from R_2
+    \node [state,right of=2, above=2, yshift=-2cm, xshift=2cm]   	(6)  {R_2S_1};
+    \node [state,right of=2,below=6, xshift=2cm, yshift=5cm]   	(7)  {R_2S_2};
+
+%R3 suffixes from R_3
+     \node [state,right of=3, above=3, yshift=-4cm, xshift=3cm]   	(8)  {R_3S_1};
+     \node [state,right of=3,below=8, xshift=3cm, yshift=5cm]   	(9)  {R_3S_2};
+
+
+
+%Draw lines from R_1
+   \draw (1) edge[below, left=0.5, ->] node{S_1:i} 		(4);
+   \draw (1) edge[below, ->] 		node{S_2:ler} 	(5);
+
+%Draw lines from R_2
+   \draw (2) edge[above, ->] node{S_1: \textturnm} 	(6);
+   \draw (2) edge[below, ->] node{S_2:lar} 			(7);
+
+%Draw lines from R_3
+   \draw (3) edge[above, ->] node{S_1: i} 			(8);
+   \draw (3) edge[below, left=0.3, ->] node{S_2:ler} 	(9);
+
+\end{tikzpicture}
+\end{center}
+
+
+
+
+
+
+\textbf{\noindent{Merge.}}
+
+\begin{center}
+\begin{tikzpicture}[node distance=10em]
+     \node [state,initial]					(0)  {$\lambda$};
+     \node [state,above right of=0]			(1)  {$R_2$};
+     \node [state,below right of=1]			(2)  {$word$};
+     \node [state,below right of=0]			(3)  {$R_1,R_3$};
+
+   \draw (0) edge[below, bend left, left=0.3, ->] node{R_2:kat} (1);
+   \draw (1) edge[above, bend left, left=0.3, ->] node{S_1: \textturnm} (2);
+   \draw (1) edge[below, bend left, right=0.3, ->] node{S_2:lar} (2);
+
+   \draw (0) edge[above, bend right, left=0.3, ->] node{R_1:kaLb} (3);
+   \draw (0) edge[below, bend right, right=0.3, ->] node{R_3:saaT} (3);
+
+   \draw (3) edge[above, bend right, left=0.3, ->] node{S_1:i} (2);
+   \draw (3) edge[below, bend right, right=0.3, ->] node{S_2:ler} (2);
+\end{tikzpicture}
+\end{center}
+
+
+\section{Step 3: Erasure function}
+
+
+\begin{framed}
+\noindent{\textbf{Erasure function.} (copied from Burness \& McMullen 2019)}
+
+\noindent{Given a tier T $\subseteq$ $\Sigma$, the erasure function applied by T on $\Sigma$* is such that:}
+
+\begin{itemize}
+\item[] erase_T($\lambda$) = $\lambda$
+\item[] erase_T($w$) = erase_T($u$) $\cdot$ $\sigma$ if
+\item[] \hspace{1.75cm} $w = u \cdot \sigma \land \sigma \in T$
+\item[] erase_T($w$) = erase_T($u$) if
+\item[] \hspace{1.75cm} $w = u \cdot \sigma \land \sigma \notin T$
+\end{itemize}
+
+\end{framed}
+
+\section{Steps 4 \& 5}
+
+\subsection{Find environments}
+
+\textcolor{red}{fill this in later}
+
+\subsection{Calculate changes and URs}
+
+\textcolor{red}{fill this in later}
+
+
+\section{Final transducer}
+
+\begin{center}
+\begin{tikzpicture}[black] 
+	\node[state, initial] (0) {$\lambda$}; 
+	\node[state] at (1.5, 2) (1) {/P/}; 
+	\node[state, right of=0, xshift=3cm] (2) {/C/}; 
+
+   \draw (1) edge[right, bend left, right=0.3, ->] node{$C:C$} (2);
+   \draw (0) edge[right, bend left, left=0.3, ->] node{$P:P$} (1);
+   \draw (0) edge[right, below, bend right, ->] node{$v:v$} (2);
+   \draw (2) edge[right, bend left, left=0.3, ->] node{$v:v$} (1);
+
+   \draw (0) edge[loop below] node{$C:C$} (0);
+   \draw (1) edge[loop above] node{i:\textturnm, e:a} (1);
+   \draw (2) edge[loop below] node{$C:C$} (2);
+\end{tikzpicture}
+\end{center}
+
+
+
+
+\end{document}
